@@ -7,7 +7,7 @@
 	description = "SM7325 device";
 	soc = "sm7325";
 
-	features = "cpufreq-epss", "ddr-rpmh", "battery-uefi", "buttons-pmic", "adsp", "touch-goodix", "speaker-aw88261", "haptic-aw86927", "torch-pm8350c", "camera-sm7325", "wifi-wcn6750", "mic-wcd938x", "gpu-a660";
+	features = "cpufreq-epss", "ddr-rpmh", "battery-uefi", "buttons-pmic", "adsp", "touch-goodix", "speaker-aw88261", "haptic-aw86927", "torch-pm8350c", "camera-sm7325", "wifi-wcn6750", "mic-wcd938x", "modem-sm7325", "bluetooth-wcn6750", "gpu-a660", "display-scan";
 
 	// A video-mode AMOLED panel whose brightness is MIPI DCS 0x51.
 	backlight {
@@ -203,6 +203,22 @@
 		};
 	};
 
+	// The WCN6750's Bluetooth on the first QUP's serial engine 7 (qupv3_se7_4uart, GPIO 28 to 31), BT_EN on GPIO 85,
+	// SW_CTRL on 86: the wiring drivers/board/bt_wcn6750.c is written for. Its firmware is the phone's msbtfw11.mbn
+	// and msnv11.bin (firmware/sm7325-device/bluetooth/).
+	bt-wcn6750 {
+		serial-engine = <0x0099c000>;   // qupv3_se7_4uart, qcom,qup_uart@99c000
+		wrapper = <0x009c0000>;         // qupv3_0's wrapper (qcom,wrapper-core)
+	};
+
+	// The status bar as Darwin lays it out, and room for frames shown by address: the firmware's framebuffer
+	// reservation (Android's reserved-memory cont_splash_region: 0xe1000000, 35 MB, outside the loader's window for
+	// XNU) holds three frames of 1080 x 2400, flipped by the scan-out pipe of soc.dtsi instead of copied.
+	screen {
+		statusbar-leading-shift = <0>;
+		flip-region = <0x2300000>;
+	};
+
 	// The loader (loader/) under this phone's UEFI. It tells boards apart by the framebuffer the UEFI reports.
 	loader {
 		fb-base = <0xE1000000>;         // the loader prints it at start: "display W x H at ..."
@@ -216,7 +232,7 @@
 		cpus = <8>;                     // expose all four Cortex-A78 and four Cortex-A55 cores
 		bootargs = "bootcpu=7", "cpufreq=1", "ddr=2", "touchscreen=1", "buttons=1", "battery=1",
 		           "gpu=1", "metal=1", "metal_procs=iconservicesagent,SpringBoard,backboardd", "backlight=2",
-		           "wifi=0", "adsp=1", "speaker_probe=0", "sound=0", "cam=0",
+		           "wifi=0", "adsp=1", "sensors=1", "bt=2", "ufs_native=1", "speaker_probe=0", "sound=0", "cam=0",
 		           "cam_stream_test=0", "launchd_unsecure_cache=1", "loader_return_after=0";
 	};
 };
