@@ -9,6 +9,13 @@ The owner has reported that Darwin 27.2 reached its interface from a RAM boot wi
 active. Battery percentage reporting and Metal frame artifacts/performance remain work items. This
 package describes the board; it does not claim every peripheral is supported.
 
+Since then, on the same phone: Bluetooth through the WCN6750 (`bt=2`: scanning, pairing, keyboards and
+game controllers), the sensor hub on the audio DSP (`sensors=1`: rotation, compass, automatic
+brightness, proximity, steps), the modem's GNSS to Maps (`modem=1`), `/private/var` as an APFS volume
+on the flash (`var_apfs=1`, `../DOCS/storage.md`), frames shown by address from the firmware's
+framebuffer reservation (`flip-region`), and a 24 MHz timebase for Darwin (`tb24=1`, the default).
+`../device.conf` has the status of each part.
+
 ## Board identity
 
 The kernel and loader identify this board as `sm7325-device`. Xiaomi Android fastboot still reports
